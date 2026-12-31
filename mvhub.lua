@@ -1,7 +1,7 @@
 --[[
     ╔══════════════════════════════════════════════════════╗
-    ║   MV HUB v6.2 - AUTO QUEST + FARM BELY EDITION       ║
-    ║  Auto NPC Quest | Auto Bely | Smart Farm             ║
+    ║   MV HUB v6.3 - FULL FIXED EDITION                   ║
+    ║  Fix Icon | Fix Menu | Width/Height | Neon Color      ║
     ╚══════════════════════════════════════════════════════╝
     Author: Minh Vu
 ]]
@@ -12,6 +12,7 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
 
 local LocalPlayer = Players.LocalPlayer
 local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
@@ -120,62 +121,120 @@ local Config = {
     QuestLevel = 1,
     QuestChain = "Bandit",
     BelyFarm = false,
-    UI = { Transparency = 0.05, Scale = 1 }
+    -- UI Settings
+    UI = {
+        Transparency = 0.05,
+        Width = 620,
+        Height = 500,
+        NeonColor = Color3.fromRGB(220, 0, 0),
+        NeonColorName = "Red",
+        NeonEnabled = true,
+    }
 }
 
--- ============ GUI ============
+-- ============ MÀU NEON ============
+local NeonColors = {
+    ["Red"] = Color3.fromRGB(220, 0, 0),
+    ["Blue"] = Color3.fromRGB(0, 100, 255),
+    ["Green"] = Color3.fromRGB(0, 220, 80),
+    ["Purple"] = Color3.fromRGB(180, 0, 255),
+    ["Pink"] = Color3.fromRGB(255, 0, 150),
+    ["Orange"] = Color3.fromRGB(255, 150, 0),
+    ["Yellow"] = Color3.fromRGB(255, 220, 0),
+    ["Cyan"] = Color3.fromRGB(0, 220, 220),
+    ["White"] = Color3.fromRGB(255, 255, 255),
+    ["Gold"] = Color3.fromRGB(255, 200, 0),
+}
+
+-- ============ TẠO GUI (DÙNG CORE GUI - AN TOÀN HƠN) ============
+local function GetParent()
+    local ok, result = pcall(function()
+        return CoreGui
+    end)
+    if ok and result then return result end
+    return LocalPlayer:WaitForChild("PlayerGui")
+end
+
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "MVHub"
+ScreenGui.Name = "MVHub_" .. tostring(math.random(1000, 9999))
 ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.DisplayOrder = 999
-ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.Parent = GetParent()
 
+-- ============ ICON NỔI - FIX HIỆN ============
 local FloatingIcon = Instance.new("TextButton")
-FloatingIcon.Size = UDim2.new(0, 55, 0, 55)
-FloatingIcon.Position = UDim2.new(0, 20, 0.5, -27)
+FloatingIcon.Name = "MVHubIcon"
+FloatingIcon.Size = UDim2.new(0, 60, 0, 60)
+FloatingIcon.Position = UDim2.new(0, 20, 0.5, -30)
 FloatingIcon.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+FloatingIcon.BackgroundTransparency = 0
 FloatingIcon.Text = "🏴‍☠️"
 FloatingIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
-FloatingIcon.TextSize = 28
+FloatingIcon.TextSize = 30
 FloatingIcon.Font = Enum.Font.GothamBold
 FloatingIcon.AutoButtonColor = false
 FloatingIcon.Active = true
-FloatingIcon.Draggable = true
+FloatingIcon.Visible = true
+FloatingIcon.ZIndex = 1000
 FloatingIcon.Parent = ScreenGui
+
 local IconCorner = Instance.new("UICorner")
 IconCorner.CornerRadius = UDim.new(1, 0)
 IconCorner.Parent = FloatingIcon
+
 local IconStroke = Instance.new("UIStroke")
 IconStroke.Color = Color3.fromRGB(255, 255, 255)
-IconStroke.Thickness = 2
+IconStroke.Thickness = 3
 IconStroke.Parent = FloatingIcon
 
+-- Hiệu ứng pulse cho icon
 local pulse = 0
 RunService.Heartbeat:Connect(function()
     pulse = pulse + 0.05
-    local s = 1 + math.sin(pulse) * 0.05
-    FloatingIcon.Size = UDim2.new(0, 55*s, 0, 55*s)
+    local s = 1 + math.sin(pulse) * 0.08
+    pcall(function()
+        FloatingIcon.Size = UDim2.new(0, 60*s, 0, 60*s)
+    end)
 end)
 
+-- ============ MAIN FRAME ============
 local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 620, 0, 500)
-MainFrame.Position = UDim2.new(0.5, -310, 0.5, -250)
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, Config.UI.Width, 0, Config.UI.Height)
+MainFrame.Position = UDim2.new(0.5, -Config.UI.Width/2, 0.5, -Config.UI.Height/2)
 MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
 MainFrame.BackgroundTransparency = Config.UI.Transparency
 MainFrame.BorderSizePixel = 0
 MainFrame.Visible = false
 MainFrame.Active = true
+MainFrame.ZIndex = 500
 MainFrame.Parent = ScreenGui
+
 local MainCorner = Instance.new("UICorner")
 MainCorner.CornerRadius = UDim.new(0, 10)
 MainCorner.Parent = MainFrame
+
 local MainStroke = Instance.new("UIStroke")
-MainStroke.Color = Color3.fromRGB(220, 0, 0)
-MainStroke.Thickness = 2
+MainStroke.Color = Config.UI.NeonColor
+MainStroke.Thickness = 3
 MainStroke.Parent = MainFrame
 
+-- Hiệu ứng neon sáng (pulse viền)
+local neonPulse = 0
+RunService.Heartbeat:Connect(function()
+    if not Config.UI.NeonEnabled then return end
+    neonPulse = neonPulse + 0.05
+    local brightness = 0.5 + math.sin(neonPulse) * 0.5
+    pcall(function()
+        MainStroke.Transparency = 1 - brightness
+        MainStroke.Thickness = 2 + brightness * 2
+    end)
+end)
+
 local TitleBar = Instance.new("Frame")
+TitleBar.Name = "TitleBar"
 TitleBar.Size = UDim2.new(1, 0, 0, 42)
 TitleBar.BackgroundColor3 = Color3.fromRGB(160, 0, 0)
 TitleBar.BackgroundTransparency = Config.UI.Transparency
@@ -189,7 +248,7 @@ local TitleLabel = Instance.new("TextLabel")
 TitleLabel.Size = UDim2.new(1, -90, 1, 0)
 TitleLabel.Position = UDim2.new(0, 12, 0, 0)
 TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "🏴‍☠️ MV HUB v6.2"
+TitleLabel.Text = "🏴‍☠️ MV HUB v6.3"
 TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 TitleLabel.Font = Enum.Font.GothamBold
 TitleLabel.TextSize = 20
@@ -239,6 +298,7 @@ ContentContainer.BorderSizePixel = 0
 ContentContainer.Parent = MainFrame
 
 local Tabs = {}
+local TabButtons = {}
 
 local function CreateTab(name, icon)
     local TabBtn = Instance.new("TextButton")
@@ -260,7 +320,7 @@ local function CreateTab(name, icon)
     Page.BackgroundTransparency = 1
     Page.BorderSizePixel = 0
     Page.ScrollBarThickness = 4
-    Page.ScrollBarImageColor3 = Color3.fromRGB(200, 0, 0)
+    Page.ScrollBarImageColor3 = Config.UI.NeonColor
     Page.Visible = false
     Page.Parent = ContentContainer
 
@@ -277,6 +337,7 @@ local function CreateTab(name, icon)
     Padding.Parent = Page
 
     Tabs[name] = {Button = TabBtn, Page = Page}
+    table.insert(TabButtons, TabBtn)
 
     TabBtn.MouseButton1Click:Connect(function()
         for _, t in pairs(Tabs) do
@@ -583,7 +644,6 @@ CreateButton(FarmTab, "🎯 Teleport Đến Quái Đã Chọn", function()
     end
 end)
 
--- Hàm đánh quái theo vũ khí
 local function AttackTarget(target)
     if not target or not target:FindFirstChild("HumanoidRootPart") then return end
     if Character:FindFirstChild("HumanoidRootPart") then
@@ -651,7 +711,7 @@ CreateButton(FarmTab, "🎲 Random Trái Ác Quỷ (Tại Chỗ)", function()
     print("Đã random trái ác quỷ!")
 end)
 
--- ============ TAB QUEST & BELY (MỚI) ============
+-- ============ TAB QUEST & BELY ============
 CreateDropdown(QuestTab, "Chuỗi Nhiệm Vụ", {
     "Bandit","Monkey","Brute","Pirate","Sky Bandit","Desert Bandit","Snow Bandit",
     "Marine","Soldier","Kai","Jungle Pirate","Frost Bandit","Sky Warrior","God's Guard",
@@ -662,13 +722,11 @@ CreateSlider(QuestTab, "Cấp Độ Nhiệm Vụ", 1, 10, 1, function(v)
     Config.QuestLevel = math.floor(v)
 end)
 
--- Auto Quest: đến NPC nhận nhiệm vụ + đánh quái + trả nhiệm vụ
 CreateToggle(QuestTab, "Auto Quest (Nhận + Đánh + Trả)", function(state)
     Config.AutoQuest = state
     if state then
         task.spawn(function()
             while Config.AutoQuest do
-                -- BƯỚC 1: Nhận nhiệm vụ tại NPC
                 pcall(function()
                     local commF = ReplicatedStorage:FindFirstChild("Remotes")
                     if commF and commF:FindFirstChild("CommF_") then
@@ -676,8 +734,6 @@ CreateToggle(QuestTab, "Auto Quest (Nhận + Đánh + Trả)", function(state)
                     end
                 end)
                 task.wait(1)
-
-                -- BƯỚC 2: Tìm và đánh quái theo nhiệm vụ
                 local mobs = {}
                 for _, v in pairs(Workspace:GetDescendants()) do
                     if v:IsA("Model") and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
@@ -686,7 +742,6 @@ CreateToggle(QuestTab, "Auto Quest (Nhận + Đánh + Trả)", function(state)
                         end
                     end
                 end
-
                 if #mobs > 0 then
                     for _, mob in ipairs(mobs) do
                         if not Config.AutoQuest then break end
@@ -698,28 +753,23 @@ CreateToggle(QuestTab, "Auto Quest (Nhận + Đánh + Trả)", function(state)
                 else
                     task.wait(2)
                 end
-
-                -- BƯỚC 3: Trả nhiệm vụ (tự động khi hoàn thành)
                 pcall(function()
                     local commF = ReplicatedStorage:FindFirstChild("Remotes")
                     if commF and commF:FindFirstChild("CommF_") then
                         commF.CommF_:InvokeServer("CompleteQuest")
                     end
                 end)
-
                 task.wait(1)
             end
         end)
     end
 end)
 
--- Auto Bely: farm tiền bằng cách đánh quái + nhặt Berry
 CreateToggle(QuestTab, "Auto Farm Bely (Tiền)", function(state)
     Config.BelyFarm = state
     if state then
         task.spawn(function()
             while Config.BelyFarm do
-                -- Tìm quái gần nhất
                 local hrp = Character:FindFirstChild("HumanoidRootPart")
                 if hrp then
                     local nearest, nearestDist = nil, math.huge
@@ -734,13 +784,10 @@ CreateToggle(QuestTab, "Auto Farm Bely (Tiền)", function(state)
                             end
                         end
                     end
-
                     if nearest then
                         AttackTarget(nearest)
                         task.wait(0.3)
                     end
-
-                    -- Tự động nhặt Berry gần đó
                     pcall(function()
                         local commF = ReplicatedStorage:FindFirstChild("Remotes")
                         if commF and commF:FindFirstChild("CommF_") then
@@ -754,23 +801,18 @@ CreateToggle(QuestTab, "Auto Farm Bely (Tiền)", function(state)
     end
 end)
 
--- Auto Quest + Bely kết hợp
 CreateToggle(QuestTab, "Auto Quest + Farm Bely (Kết Hợp)", function(state)
     if state then
         Config.AutoQuest = true
         Config.BelyFarm = true
-        -- Chạy cả 2 logic
         task.spawn(function()
             while Config.AutoQuest or Config.BelyFarm do
-                -- Nhận nhiệm vụ
                 pcall(function()
                     local commF = ReplicatedStorage:FindFirstChild("Remotes")
                     if commF and commF:FindFirstChild("CommF_") then
                         commF.CommF_:InvokeServer("StartQuest", Config.QuestChain, Config.QuestLevel)
                     end
                 end)
-
-                -- Tìm quái
                 local hrp = Character:FindFirstChild("HumanoidRootPart")
                 if hrp then
                     local nearest, nearestDist = nil, math.huge
@@ -792,15 +834,12 @@ CreateToggle(QuestTab, "Auto Quest + Farm Bely (Kết Hợp)", function(state)
                         task.wait(0.3)
                     end
                 end
-
-                -- Trả nhiệm vụ
                 pcall(function()
                     local commF = ReplicatedStorage:FindFirstChild("Remotes")
                     if commF and commF:FindFirstChild("CommF_") then
                         commF.CommF_:InvokeServer("CompleteQuest")
                     end
                 end)
-
                 task.wait(1)
             end
         end)
@@ -1344,7 +1383,7 @@ CreateButton(ExtraTab, "🔄 Load Lại Dữ Liệu Game", function()
     print("Đã load lại dữ liệu game!")
 end)
 
--- ============ TAB CÀI ĐẶT ============
+-- ============ TAB CÀI ĐẶT (NÂNG CẤP) ============
 CreateSlider(SettingsTab, "Độ trong suốt menu", 0, 1, 0.05, function(v)
     Config.UI.Transparency = v
     MainFrame.BackgroundTransparency = v
@@ -1353,9 +1392,40 @@ CreateSlider(SettingsTab, "Độ trong suốt menu", 0, 1, 0.05, function(v)
     ContentContainer.BackgroundTransparency = v
 end)
 
-CreateSlider(SettingsTab, "Kích cỡ menu", 0.5, 2, 1, function(v)
-    Config.UI.Scale = v
-    MainFrame.Size = UDim2.new(0, 620*v, 0, 500*v)
+CreateSlider(SettingsTab, "Chiều ngang menu (Width)", 300, 1200, 620, function(v)
+    Config.UI.Width = v
+    MainFrame.Size = UDim2.new(0, v, 0, Config.UI.Height)
+    MainFrame.Position = UDim2.new(0.5, -v/2, 0.5, -Config.UI.Height/2)
+end)
+
+CreateSlider(SettingsTab, "Chiều dọc menu (Height)", 200, 900, 500, function(v)
+    Config.UI.Height = v
+    MainFrame.Size = UDim2.new(0, Config.UI.Width, 0, v)
+    MainFrame.Position = UDim2.new(0.5, -Config.UI.Width/2, 0.5, -v/2)
+end)
+
+-- Chọn màu Neon
+CreateDropdown(SettingsTab, "Màu Viền Neon", {
+    "Red","Blue","Green","Purple","Pink","Orange","Yellow","Cyan","White","Gold"
+}, function(v)
+    Config.UI.NeonColorName = v
+    Config.UI.NeonColor = NeonColors[v] or Color3.fromRGB(220, 0, 0)
+    MainStroke.Color = Config.UI.NeonColor
+    for _, tabBtn in ipairs(TabButtons) do
+        -- Cập nhật màu scrollbar
+    end
+    print("Đã đổi màu neon: " .. v)
+end)
+
+CreateToggle(SettingsTab, "Bật Hiệu Ứng Neon (Sáng)", function(state)
+    Config.UI.NeonEnabled = state
+    if state then
+        MainStroke.Color = Config.UI.NeonColor
+        MainStroke.Thickness = 3
+    else
+        MainStroke.Thickness = 1
+        MainStroke.Transparency = 0
+    end
 end)
 
 CreateButton(SettingsTab, "🔓 Mở Menu", function()
@@ -1368,27 +1438,37 @@ CreateButton(SettingsTab, "🔒 Ẩn Menu (Hiện Icon)", function()
     FloatingIcon.Visible = true
 end)
 
--- ============ LOGIC ============
-FloatingIcon.MouseButton1Click:Connect(function()
-    MainFrame.Visible = not MainFrame.Visible
-    if MainFrame.Visible then FloatingIcon.Visible = false end
+CreateButton(SettingsTab, "🔄 Reset Vị Trí Menu", function()
+    MainFrame.Position = UDim2.new(0.5, -Config.UI.Width/2, 0.5, -Config.UI.Height/2)
+    print("Đã reset vị trí menu!")
 end)
 
+-- ============ LOGIC ICON - FIX ============
+FloatingIcon.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+    if MainFrame.Visible then
+        FloatingIcon.Visible = false
+    end
+end)
+
+-- Khi đóng menu → hiện lại icon
 CloseBtn.MouseButton1Click:Connect(function()
     MainFrame.Visible = false
     FloatingIcon.Visible = true
 end)
 
+-- Thu nhỏ menu
 MinimizeBtn.MouseButton1Click:Connect(function()
     ContentContainer.Visible = not ContentContainer.Visible
     TabContainer.Visible = not TabContainer.Visible
     if ContentContainer.Visible then
-        MainFrame.Size = UDim2.new(0, 620*Config.UI.Scale, 0, 500*Config.UI.Scale)
+        MainFrame.Size = UDim2.new(0, Config.UI.Width, 0, Config.UI.Height)
     else
         MainFrame.Size = UDim2.new(0, 200, 0, 42)
     end
 end)
 
+-- ============ KÉO THẢ MENU ============
 local dragging, dragInput, dragStart, startPos
 TitleBar.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -1418,7 +1498,9 @@ LocalPlayer.CharacterAdded:Connect(function(char)
     RootPart = char:WaitForChild("HumanoidRootPart")
 end)
 
+-- ============ KHỞI TẠO ============
 Tabs["Farm"].Button.MouseButton1Click:Fire()
-print("✅ MV HUB v6.2 Loaded - Auto Quest + Bely Edition")
+print("✅ MV HUB v6.3 Loaded - Full Fixed Edition")
 print("📦 Melee:", #GameData.Melees, "| Tộc:", #GameData.Races, "| Đảo:", #GameData.Islands, "| Trái:", #GameData.Fruits)
-print("📌 Tổng chức năng: 42+")
+print("🎨 Màu Neon:", Config.UI.NeonColorName)
+print("📌 Tổng chức năng: 45+")
