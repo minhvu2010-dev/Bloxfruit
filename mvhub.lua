@@ -1,12 +1,11 @@
 --[[
     ╔══════════════════════════════════════════════════════╗
-    ║   MV HUB v6.4 - ICON + MENU FIXED (REAL FIX)         ║
-    ║   Fix: CoreGui blocked | Wait load | Fallback         ║
+    ║   MV HUB v6.5 - FULL FIXED EDITION                   ║
+    ║   Fix: All Tabs Show | Full Theme Color Sync         ║
     ╚══════════════════════════════════════════════════════╝
     Author: Minh Vu
 ]]
 
--- ============ SERVICES ============
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local TweenService = game:GetService("TweenService")
@@ -14,30 +13,138 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local CoreGui = game:GetService("CoreGui")
-local StarterGui = game:GetService("StarterGui")
 
--- ============ PLAYER ============
 local LocalPlayer = Players.LocalPlayer
 local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
 local Humanoid = Character:WaitForChild("Humanoid")
 local RootPart = Character:WaitForChild("HumanoidRootPart")
 
+-- ============ LOAD GAME DATA ============
+local GameData = { Melees = {}, Races = {}, Islands = {}, Fruits = {}, Swords = {}, Guns = {} }
+
+local function LoadMelees()
+    GameData.Melees = {}
+    pcall(function()
+        local styles = ReplicatedStorage:FindFirstChild("Styles")
+        if styles then for _, v in pairs(styles:GetChildren()) do table.insert(GameData.Melees, v.Name) end end
+    end)
+    if #GameData.Melees == 0 then
+        GameData.Melees = {"Combat","Black Leg","Electro","Fishman Karate","Superhuman","Death Step","Sharkman Karate","Dragon Talon","Godhuman","Sanguine Art"}
+    end
+end
+
+local function LoadRaces()
+    GameData.Races = {}
+    pcall(function()
+        local races = ReplicatedStorage:FindFirstChild("Races")
+        if races then for _, v in pairs(races:GetChildren()) do table.insert(GameData.Races, v.Name) end end
+    end)
+    if #GameData.Races == 0 then GameData.Races = {"Human","Fishman","Cyborg","Skypiea","Mink"} end
+end
+
+local function LoadIslands()
+    GameData.Islands = {}
+    pcall(function()
+        local islands = Workspace:FindFirstChild("Islands") or Workspace:FindFirstChild("Map")
+        if islands then
+            for _, v in pairs(islands:GetChildren()) do
+                if v:IsA("Model") then table.insert(GameData.Islands, v.Name) end
+            end
+        end
+    end)
+    if #GameData.Islands == 0 then
+        GameData.Islands = {"Starter Island","Marine Fortress","Middle Town","Jungle","Pirate Village","Desert","Frozen Village","Colosseum","Skylands","Prison","Magma Village","Underwater City","Upper Skylands","Fountain City","Marineford","Castle on the Sea"}
+    end
+end
+
+local function LoadFruits()
+    GameData.Fruits = {}
+    pcall(function()
+        local fruits = ReplicatedStorage:FindFirstChild("Fruits")
+        if fruits then for _, v in pairs(fruits:GetChildren()) do table.insert(GameData.Fruits, v.Name) end end
+    end)
+    if #GameData.Fruits == 0 then
+        GameData.Fruits = {"Random","Flame","Ice","Sand","Dark","Light","Rubber","Spring","Bomb","Smoke","Spike","Diamond","Blizzard","Magma"}
+    end
+end
+
+local function LoadSwords()
+    GameData.Swords = {}
+    pcall(function()
+        local swords = ReplicatedStorage:FindFirstChild("Swords")
+        if swords then for _, v in pairs(swords:GetChildren()) do table.insert(GameData.Swords, v.Name) end end
+    end)
+    if #GameData.Swords == 0 then
+        GameData.Swords = {"Katana","Cutlass","Soul Cane","Iron Mace","Triple Dark Blade","Dual Katana","Shark Saw","Yama","Dark Blade","Cursed Dual Katana"}
+    end
+end
+
+local function LoadGuns()
+    GameData.Guns = {}
+    pcall(function()
+        local guns = ReplicatedStorage:FindFirstChild("Guns")
+        if guns then for _, v in pairs(guns:GetChildren()) do table.insert(GameData.Guns, v.Name) end end
+    end)
+    if #GameData.Guns == 0 then
+        GameData.Guns = {"Slingshot","Flintlock","Musket","Cannon","Acidum Rifle","Soul Guitar","Bazooka"}
+    end
+end
+
+LoadMelees(); LoadRaces(); LoadIslands(); LoadFruits(); LoadSwords(); LoadGuns()
+
 -- ============ CONFIG ============
+local ThemeColors = {
+    ["Đỏ"] = {Main = Color3.fromRGB(180, 0, 0), Button = Color3.fromRGB(160, 0, 0), Neon = Color3.fromRGB(220, 0, 0)},
+    ["Xanh Dương"] = {Main = Color3.fromRGB(0, 80, 200), Button = Color3.fromRGB(0, 70, 170), Neon = Color3.fromRGB(0, 120, 255)},
+    ["Xanh Lá"] = {Main = Color3.fromRGB(0, 150, 50), Button = Color3.fromRGB(0, 130, 40), Neon = Color3.fromRGB(0, 220, 80)},
+    ["Tím"] = {Main = Color3.fromRGB(120, 0, 180), Button = Color3.fromRGB(100, 0, 150), Neon = Color3.fromRGB(180, 0, 255)},
+    ["Hồng"] = {Main = Color3.fromRGB(200, 0, 120), Button = Color3.fromRGB(170, 0, 100), Neon = Color3.fromRGB(255, 0, 150)},
+    ["Cam"] = {Main = Color3.fromRGB(200, 100, 0), Button = Color3.fromRGB(170, 85, 0), Neon = Color3.fromRGB(255, 150, 0)},
+    ["Vàng"] = {Main = Color3.fromRGB(200, 170, 0), Button = Color3.fromRGB(170, 140, 0), Neon = Color3.fromRGB(255, 220, 0)},
+    ["Cyan"] = {Main = Color3.fromRGB(0, 150, 150), Button = Color3.fromRGB(0, 130, 130), Neon = Color3.fromRGB(0, 220, 220)},
+    ["Trắng"] = {Main = Color3.fromRGB(150, 150, 150), Button = Color3.fromRGB(120, 120, 120), Neon = Color3.fromRGB(255, 255, 255)},
+    ["Gold"] = {Main = Color3.fromRGB(180, 140, 0), Button = Color3.fromRGB(150, 115, 0), Neon = Color3.fromRGB(255, 200, 0)},
+}
+
 local Config = {
+    DevilFruitESP = false,
+    FastSpeed = false, SpeedValue = 100,
+    HighJump = false, JumpValue = 200,
+    Noclip = false,
+    WaterWalk = false,
+    LavaWalk = false,
+    Fly = false, FlyHeight = 50, FlySpeed = 50,
+    GhostMode = false,
+    AutoFarm = false,
+    AutoQuest = false,
+    FarmWeapon = "1. Melee",
+    FarmRadius = 200,
+    AutoBuyFruit = false,
+    AutoRaid = false, RaidType = "Flame",
+    AutoChest = false, ChestRadius = 1000,
+    AutoSea = false, SeaMob = "Sea Beast",
+    AutoAim = false, AimTarget = nil,
+    SelectedMelee = GameData.Melees[1] or "Combat",
+    SelectedRace = GameData.Races[1] or "Human",
+    SelectedIsland = GameData.Islands[1] or "Starter Island",
+    SelectedFruit = "Random",
+    LoadedMobs = {},
+    SelectedMobIndex = 1,
+    LoadedPlayers = {},
+    QuestLevel = 1,
+    QuestChain = "Bandit",
+    BelyFarm = false,
     UI = {
         Transparency = 0.05,
         Width = 620,
         Height = 500,
-        NeonColor = Color3.fromRGB(220, 0, 0),
-        NeonColorName = "Red",
+        ThemeName = "Đỏ",
         NeonEnabled = true,
     }
 }
 
--- ============ FIX: TẠO GUI AN TOÀN ============
--- Thử CoreGui trước, nếu không được thì dùng PlayerGui
+-- ============ TẠO GUI AN TOÀN ============
 local function CreateScreenGuiSafe()
-    -- Bước 1: Xóa GUI cũ nếu có
     pcall(function()
         for _, gui in pairs(LocalPlayer:WaitForChild("PlayerGui"):GetChildren()) do
             if gui.Name:find("MVHub") then gui:Destroy() end
@@ -47,64 +154,47 @@ local function CreateScreenGuiSafe()
         end
     end)
 
-    -- Bước 2: Tạo ScreenGui
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "MVHub_" .. tostring(math.random(1000, 9999))
     screenGui.ResetOnSpawn = false
     screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     screenGui.DisplayOrder = 999
-    screenGui.IgnoreGuiInset = false -- ← QUAN TRỌNG: false để không bị ẩn
+    screenGui.IgnoreGuiInset = false
 
-    -- Bước 3: Thử gán vào CoreGui trước
-    local success = pcall(function()
-        screenGui.Parent = CoreGui
-    end)
-
-    -- Bước 4: Nếu CoreGui lỗi → dùng PlayerGui
-    if not success or not screenGui.Parent then
-        pcall(function()
-            screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
-        end)
+    local ok = pcall(function() screenGui.Parent = CoreGui end)
+    if not ok or not screenGui.Parent then
+        pcall(function() screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end)
     end
-
-    -- Bước 5: Fallback cuối - StarterGui
-    if not screenGui.Parent then
-        pcall(function()
-            screenGui.Parent = StarterGui
-        end)
-    end
-
     return screenGui
 end
 
--- Đợi game load xong
 task.wait(1)
-
--- Tạo GUI
 local ScreenGui = CreateScreenGuiSafe()
 
--- Kiểm tra GUI có được tạo không
-if not ScreenGui then
-    warn("❌ Không thể tạo ScreenGui!")
-    return
-end
-
-print("✅ Đã tạo ScreenGui, Parent =", tostring(ScreenGui.Parent))
+-- ============ LƯU CÁC THÀNH PHẦN ĐỂ ĐỔI MÀU ĐỒNG BỘ ============
+local ThemeElements = {
+    TitleBars = {},
+    TabButtons = {},
+    Buttons = {},
+    Sliders = {},
+    ScrollBars = {},
+    Strokes = {},
+    Drops = {},
+}
 
 -- ============ ICON NỔI ============
 local FloatingIcon = Instance.new("TextButton")
 FloatingIcon.Name = "MVHubIcon"
 FloatingIcon.Size = UDim2.new(0, 60, 0, 60)
 FloatingIcon.Position = UDim2.new(0, 20, 0.5, -30)
-FloatingIcon.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
-FloatingIcon.BackgroundTransparency = 0
+FloatingIcon.BackgroundColor3 = ThemeColors[Config.UI.ThemeName].Main
 FloatingIcon.Text = "🏴‍☠️"
 FloatingIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
 FloatingIcon.TextSize = 30
 FloatingIcon.Font = Enum.Font.GothamBold
 FloatingIcon.AutoButtonColor = false
 FloatingIcon.Active = true
-FloatingIcon.Visible = true
+FloatingIcon.Draggable = true
 FloatingIcon.ZIndex = 1000
 FloatingIcon.Parent = ScreenGui
 
@@ -113,23 +203,20 @@ IconCorner.CornerRadius = UDim.new(1, 0)
 IconCorner.Parent = FloatingIcon
 
 local IconStroke = Instance.new("UIStroke")
-IconStroke.Color = Color3.fromRGB(255, 255, 255)
+IconStroke.Color = ThemeColors[Config.UI.ThemeName].Neon
 IconStroke.Thickness = 3
 IconStroke.Parent = FloatingIcon
+table.insert(ThemeElements.Strokes, IconStroke)
 
--- Pulse animation
 local pulse = 0
 RunService.Heartbeat:Connect(function()
     pulse = pulse + 0.05
     local s = 1 + math.sin(pulse) * 0.08
-    pcall(function()
-        FloatingIcon.Size = UDim2.new(0, 60*s, 0, 60*s)
-    end)
+    pcall(function() FloatingIcon.Size = UDim2.new(0, 60*s, 0, 60*s) end)
 end)
 
 -- ============ MAIN FRAME ============
 local MainFrame = Instance.new("Frame")
-MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, Config.UI.Width, 0, Config.UI.Height)
 MainFrame.Position = UDim2.new(0.5, -Config.UI.Width/2, 0.5, -Config.UI.Height/2)
 MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
@@ -145,14 +232,19 @@ MainCorner.CornerRadius = UDim.new(0, 10)
 MainCorner.Parent = MainFrame
 
 local MainStroke = Instance.new("UIStroke")
-MainStroke.Color = Config.UI.NeonColor
+MainStroke.Color = ThemeColors[Config.UI.ThemeName].Neon
 MainStroke.Thickness = 3
 MainStroke.Parent = MainFrame
+table.insert(ThemeElements.Strokes, MainStroke)
 
--- Neon pulse
+-- Hiệu ứng Neon
 local neonPulse = 0
 RunService.Heartbeat:Connect(function()
-    if not Config.UI.NeonEnabled then return end
+    if not Config.UI.NeonEnabled then
+        MainStroke.Transparency = 0
+        MainStroke.Thickness = 2
+        return
+    end
     neonPulse = neonPulse + 0.05
     local brightness = 0.5 + math.sin(neonPulse) * 0.5
     pcall(function()
@@ -163,21 +255,21 @@ end)
 
 -- Title Bar
 local TitleBar = Instance.new("Frame")
-TitleBar.Name = "TitleBar"
 TitleBar.Size = UDim2.new(1, 0, 0, 42)
-TitleBar.BackgroundColor3 = Color3.fromRGB(160, 0, 0)
+TitleBar.BackgroundColor3 = ThemeColors[Config.UI.ThemeName].Main
 TitleBar.BackgroundTransparency = Config.UI.Transparency
 TitleBar.BorderSizePixel = 0
 TitleBar.Parent = MainFrame
 local TitleCorner = Instance.new("UICorner")
 TitleCorner.CornerRadius = UDim.new(0, 10)
 TitleCorner.Parent = TitleBar
+table.insert(ThemeElements.TitleBars, TitleBar)
 
 local TitleLabel = Instance.new("TextLabel")
 TitleLabel.Size = UDim2.new(1, -90, 1, 0)
 TitleLabel.Position = UDim2.new(0, 12, 0, 0)
 TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "🏴‍☠️ MV HUB v6.4"
+TitleLabel.Text = "🏴‍☠️ MV HUB v6.5"
 TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 TitleLabel.Font = Enum.Font.GothamBold
 TitleLabel.TextSize = 20
@@ -187,7 +279,7 @@ TitleLabel.Parent = TitleBar
 local CloseBtn = Instance.new("TextButton")
 CloseBtn.Size = UDim2.new(0, 35, 0, 32)
 CloseBtn.Position = UDim2.new(1, -42, 0, 5)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+CloseBtn.BackgroundColor3 = ThemeColors[Config.UI.ThemeName].Button
 CloseBtn.Text = "X"
 CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 CloseBtn.Font = Enum.Font.GothamBold
@@ -196,11 +288,12 @@ CloseBtn.Parent = TitleBar
 local CloseCorner = Instance.new("UICorner")
 CloseCorner.CornerRadius = UDim.new(0, 5)
 CloseCorner.Parent = CloseBtn
+table.insert(ThemeElements.Buttons, CloseBtn)
 
 local MinimizeBtn = Instance.new("TextButton")
 MinimizeBtn.Size = UDim2.new(0, 35, 0, 32)
 MinimizeBtn.Position = UDim2.new(1, -82, 0, 5)
-MinimizeBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+MinimizeBtn.BackgroundColor3 = ThemeColors[Config.UI.ThemeName].Button
 MinimizeBtn.Text = "—"
 MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 MinimizeBtn.Font = Enum.Font.GothamBold
@@ -209,6 +302,7 @@ MinimizeBtn.Parent = TitleBar
 local MinCorner = Instance.new("UICorner")
 MinCorner.CornerRadius = UDim.new(0, 5)
 MinCorner.Parent = MinimizeBtn
+table.insert(ThemeElements.Buttons, MinimizeBtn)
 
 -- Containers
 local TabContainer = Instance.new("Frame")
@@ -219,6 +313,29 @@ TabContainer.BackgroundTransparency = Config.UI.Transparency
 TabContainer.BorderSizePixel = 0
 TabContainer.Parent = MainFrame
 
+-- SỬA LỖI: Dùng ScrollingFrame cho TabContainer để hiện đủ tab
+local TabScroll = Instance.new("ScrollingFrame")
+TabScroll.Size = UDim2.new(1, 0, 1, 0)
+TabScroll.BackgroundTransparency = 1
+TabScroll.BorderSizePixel = 0
+TabScroll.ScrollBarThickness = 3
+TabScroll.ScrollBarImageColor3 = ThemeColors[Config.UI.ThemeName].Neon
+TabScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+TabScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+TabScroll.Parent = TabContainer
+table.insert(ThemeElements.ScrollBars, TabScroll)
+
+local TabLayout = Instance.new("UIListLayout")
+TabLayout.Padding = UDim.new(0, 5)
+TabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+TabLayout.Parent = TabScroll
+
+local TabPadding = Instance.new("UIPadding")
+TabPadding.PaddingTop = UDim.new(0, 8)
+TabPadding.PaddingLeft = UDim.new(0, 5)
+TabPadding.PaddingRight = UDim.new(0, 5)
+TabPadding.Parent = TabScroll
+
 local ContentContainer = Instance.new("Frame")
 ContentContainer.Size = UDim2.new(1, -140, 1, -42)
 ContentContainer.Position = UDim2.new(0, 140, 0, 42)
@@ -227,23 +344,22 @@ ContentContainer.BackgroundTransparency = Config.UI.Transparency
 ContentContainer.BorderSizePixel = 0
 ContentContainer.Parent = MainFrame
 
--- ============ TẠO TAB ============
 local Tabs = {}
-local TabButtons = {}
+local ActiveTab = nil
 
 local function CreateTab(name, icon)
     local TabBtn = Instance.new("TextButton")
-    TabBtn.Size = UDim2.new(1, -10, 0, 42)
-    TabBtn.Position = UDim2.new(0, 5, 0, #Tabs * 47 + 5)
+    TabBtn.Size = UDim2.new(1, 0, 0, 40)
     TabBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
     TabBtn.Text = (icon or "") .. " " .. name
     TabBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
     TabBtn.Font = Enum.Font.Gotham
     TabBtn.TextSize = 13
-    TabBtn.Parent = TabContainer
+    TabBtn.Parent = TabScroll
     local C = Instance.new("UICorner")
     C.CornerRadius = UDim.new(0, 5)
     C.Parent = TabBtn
+    table.insert(ThemeElements.TabButtons, TabBtn)
 
     local Page = Instance.new("ScrollingFrame")
     Page.Name = name
@@ -251,9 +367,12 @@ local function CreateTab(name, icon)
     Page.BackgroundTransparency = 1
     Page.BorderSizePixel = 0
     Page.ScrollBarThickness = 4
-    Page.ScrollBarImageColor3 = Config.UI.NeonColor
+    Page.ScrollBarImageColor3 = ThemeColors[Config.UI.ThemeName].Neon
     Page.Visible = false
+    Page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    Page.CanvasSize = UDim2.new(0, 0, 0, 0)
     Page.Parent = ContentContainer
+    table.insert(ThemeElements.ScrollBars, Page)
 
     local Layout = Instance.new("UIListLayout")
     Layout.Padding = UDim.new(0, 5)
@@ -268,7 +387,6 @@ local function CreateTab(name, icon)
     Padding.Parent = Page
 
     Tabs[name] = {Button = TabBtn, Page = Page}
-    table.insert(TabButtons, TabBtn)
 
     TabBtn.MouseButton1Click:Connect(function()
         for _, t in pairs(Tabs) do
@@ -276,7 +394,8 @@ local function CreateTab(name, icon)
             t.Button.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
         end
         Page.Visible = true
-        TabBtn.BackgroundColor3 = Color3.fromRGB(160, 0, 0)
+        TabBtn.BackgroundColor3 = ThemeColors[Config.UI.ThemeName].Button
+        ActiveTab = name
     end)
     return Page
 end
@@ -324,10 +443,10 @@ local function CreateToggle(parent, text, callback)
     Toggle.MouseButton1Click:Connect(function()
         state = not state
         if state then
-            TweenService:Create(Toggle, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(200, 0, 0)}):Play()
+            Toggle.BackgroundColor3 = ThemeColors[Config.UI.ThemeName].Neon
             TweenService:Create(Circle, TweenInfo.new(0.15), {Position = UDim2.new(1, -19, 0.5, -8)}):Play()
         else
-            TweenService:Create(Toggle, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(60, 60, 60)}):Play()
+            Toggle.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
             TweenService:Create(Circle, TweenInfo.new(0.15), {Position = UDim2.new(0, 3, 0.5, -8)}):Play()
         end
         callback(state)
@@ -337,7 +456,7 @@ end
 local function CreateButton(parent, text, callback)
     local Btn = Instance.new("TextButton")
     Btn.Size = UDim2.new(1, -5, 0, 38)
-    Btn.BackgroundColor3 = Color3.fromRGB(160, 0, 0)
+    Btn.BackgroundColor3 = ThemeColors[Config.UI.ThemeName].Button
     Btn.Text = text
     Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
     Btn.Font = Enum.Font.GothamBold
@@ -346,7 +465,52 @@ local function CreateButton(parent, text, callback)
     local C = Instance.new("UICorner")
     C.CornerRadius = UDim.new(0, 5)
     C.Parent = Btn
+    table.insert(ThemeElements.Buttons, Btn)
     Btn.MouseButton1Click:Connect(callback)
+end
+
+local function CreateDropdown(parent, text, options, callback)
+    local Frame = Instance.new("Frame")
+    Frame.Size = UDim2.new(1, -5, 0, 38)
+    Frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    Frame.Parent = parent
+    local C = Instance.new("UICorner")
+    C.CornerRadius = UDim.new(0, 5)
+    C.Parent = Frame
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(0.45, -5, 1, 0)
+    Label.Position = UDim2.new(0, 10, 0, 0)
+    Label.BackgroundTransparency = 1
+    Label.Text = text
+    Label.TextColor3 = Color3.fromRGB(220, 220, 220)
+    Label.Font = Enum.Font.Gotham
+    Label.TextSize = 13
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Frame
+
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(0.55, -10, 0, 26)
+    Btn.Position = UDim2.new(0.45, 5, 0.5, -13)
+    Btn.BackgroundColor3 = ThemeColors[Config.UI.ThemeName].Button
+    Btn.Text = options[1] or "N/A"
+    Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Btn.Font = Enum.Font.Gotham
+    Btn.TextSize = 12
+    Btn.TextTruncate = Enum.TextTruncate.AtEnd
+    Btn.Parent = Frame
+    local BC = Instance.new("UICorner")
+    BC.CornerRadius = UDim.new(0, 5)
+    BC.Parent = Btn
+    table.insert(ThemeElements.Buttons, Btn)
+
+    local index = 1
+    Btn.MouseButton1Click:Connect(function()
+        if #options == 0 then return end
+        index = index % #options + 1
+        Btn.Text = options[index]
+        callback(options[index])
+    end)
 end
 
 local function CreateSlider(parent, text, min, max, default, callback)
@@ -380,12 +544,13 @@ local function CreateSlider(parent, text, min, max, default, callback)
 
     local Fill = Instance.new("Frame")
     Fill.Size = UDim2.new((default-min)/(max-min), 0, 1, 0)
-    Fill.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+    Fill.BackgroundColor3 = ThemeColors[Config.UI.ThemeName].Neon
     Fill.BorderSizePixel = 0
     Fill.Parent = Bar
     local FC = Instance.new("UICorner")
     FC.CornerRadius = UDim.new(1, 0)
     FC.Parent = Fill
+    table.insert(ThemeElements.Sliders, Fill)
 
     local Knob = Instance.new("Frame")
     Knob.Size = UDim2.new(0, 16, 0, 16)
@@ -424,50 +589,48 @@ local function CreateSlider(parent, text, min, max, default, callback)
     end)
 end
 
-local function CreateDropdown(parent, text, options, callback)
-    local Frame = Instance.new("Frame")
-    Frame.Size = UDim2.new(1, -5, 0, 38)
-    Frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-    Frame.Parent = parent
-    local C = Instance.new("UICorner")
-    C.CornerRadius = UDim.new(0, 5)
-    C.Parent = Frame
+-- ============ HÀM ĐỔI MÀU TOÀN BỘ MENU ============
+local function UpdateThemeColor(themeName)
+    local col = ThemeColors[themeName]
+    if not col then return end
+    Config.UI.ThemeName = themeName
 
-    local Label = Instance.new("TextLabel")
-    Label.Size = UDim2.new(0.45, -5, 1, 0)
-    Label.Position = UDim2.new(0, 10, 0, 0)
-    Label.BackgroundTransparency = 1
-    Label.Text = text
-    Label.TextColor3 = Color3.fromRGB(220, 220, 220)
-    Label.Font = Enum.Font.Gotham
-    Label.TextSize = 13
-    Label.TextXAlignment = Enum.TextXAlignment.Left
-    Label.Parent = Frame
+    -- Cập nhật viền chính
+    MainStroke.Color = col.Neon
+    IconStroke.Color = col.Neon
 
-    local Btn = Instance.new("TextButton")
-    Btn.Size = UDim2.new(0.55, -10, 0, 26)
-    Btn.Position = UDim2.new(0.45, 5, 0.5, -13)
-    Btn.BackgroundColor3 = Color3.fromRGB(160, 0, 0)
-    Btn.Text = options[1] or "N/A"
-    Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Btn.Font = Enum.Font.Gotham
-    Btn.TextSize = 12
-    Btn.TextTruncate = Enum.TextTruncate.AtEnd
-    Btn.Parent = Frame
-    local BC = Instance.new("UICorner")
-    BC.CornerRadius = UDim.new(0, 5)
-    BC.Parent = Btn
+    -- Cập nhật nền tiêu đề
+    TitleBar.BackgroundColor3 = col.Main
 
-    local index = 1
-    Btn.MouseButton1Click:Connect(function()
-        if #options == 0 then return end
-        index = index % #options + 1
-        Btn.Text = options[index]
-        callback(options[index])
-    end)
+    -- Cập nhật Icon
+    FloatingIcon.BackgroundColor3 = col.Main
+
+    -- Cập nhật tất cả Button
+    for _, btn in ipairs(ThemeElements.Buttons) do
+        pcall(function() btn.BackgroundColor3 = col.Button end)
+    end
+
+    -- Cập nhật Tab đang active
+    for _, btn in ipairs(ThemeElements.TabButtons) do
+        pcall(function()
+            if btn.BackgroundColor3 ~= Color3.fromRGB(40, 40, 40) then
+                btn.BackgroundColor3 = col.Button
+            end
+        end)
+    end
+
+    -- Cập nhật Slider Fill
+    for _, sl in ipairs(ThemeElements.Sliders) do
+        pcall(function() sl.BackgroundColor3 = col.Neon end)
+    end
+
+    -- Cập nhật Scrollbar
+    for _, sb in ipairs(ThemeElements.ScrollBars) do
+        pcall(function() sb.ScrollBarImageColor3 = col.Neon end)
+    end
 end
 
--- ============ TẠO TAB ============
+-- ============ TẠO CÁC TAB ============
 local FarmTab = CreateTab("Farm", "🌾")
 local QuestTab = CreateTab("Quest & Bely", "📜")
 local TeleTab = CreateTab("Teleport", "📍")
@@ -479,67 +642,321 @@ local ExtraTab = CreateTab("Khác", "🔧")
 local SettingsTab = CreateTab("Cài Đặt", "⚙️")
 
 -- ============ TAB FARM ============
-CreateDropdown(FarmTab, "Vũ Khí Farm", {"1. Melee","2. Fruit","3. Kiếm (Sword)","4. Súng (Gun)"}, function(v) end)
-CreateSlider(FarmTab, "Bán Kính Load Quái", 50, 1000, 200, function(v) end)
+CreateDropdown(FarmTab, "Vũ Khí Farm", {"1. Melee","2. Fruit","3. Kiếm (Sword)","4. Súng (Gun)"}, function(v) Config.FarmWeapon = v end)
+CreateSlider(FarmTab, "Bán Kính Load Quái", 50, 1000, 200, function(v) Config.FarmRadius = v end)
 CreateButton(FarmTab, "🔄 Load Quái Xung Quanh", function() print("Load quái") end)
 CreateButton(FarmTab, "🎯 Teleport Đến Quái Đã Chọn", function() print("Tele quái") end)
-CreateToggle(FarmTab, "Auto Farm (Tự Đánh)", function(state) print("Auto Farm:", state) end)
-CreateButton(FarmTab, "🎲 Random Trái Ác Quỷ (Tại Chỗ)", function() print("Random trái") end)
+CreateToggle(FarmTab, "Auto Farm (Tự Đánh)", function(state) Config.AutoFarm = state end)
+CreateButton(FarmTab, "🎲 Random Trái Ác Quỷ (Tại Chỗ)", function()
+    pcall(function()
+        local commF = ReplicatedStorage:FindFirstChild("Remotes")
+        if commF and commF:FindFirstChild("CommF_") then commF.CommF_:InvokeServer("Cousin", "Buy") end
+    end)
+    print("Đã random trái ác quỷ!")
+end)
 
 -- ============ TAB QUEST ============
-CreateDropdown(QuestTab, "Chuỗi Nhiệm Vụ", {"Bandit","Monkey","Brute","Pirate"}, function(v) end)
-CreateSlider(QuestTab, "Cấp Độ Nhiệm Vụ", 1, 10, 1, function(v) end)
-CreateToggle(QuestTab, "Auto Quest", function(state) print("Auto Quest:", state) end)
-CreateToggle(QuestTab, "Auto Farm Bely", function(state) print("Auto Bely:", state) end)
-CreateToggle(QuestTab, "Auto Quest + Bely", function(state) print("Kết hợp:", state) end)
-CreateButton(QuestTab, "📋 Nhận Nhiệm Vụ Ngay", function() print("Nhận NV") end)
-CreateButton(QuestTab, "✅ Trả Nhiệm Vụ Ngay", function() print("Trả NV") end)
+CreateDropdown(QuestTab, "Chuỗi Nhiệm Vụ", {"Bandit","Monkey","Brute","Pirate","Sky Bandit","Desert Bandit","Snow Bandit","Marine","Soldier","Kai"}, function(v) Config.QuestChain = v end)
+CreateSlider(QuestTab, "Cấp Độ Nhiệm Vụ", 1, 10, 1, function(v) Config.QuestLevel = math.floor(v) end)
+CreateToggle(QuestTab, "Auto Quest", function(state) Config.AutoQuest = state end)
+CreateToggle(QuestTab, "Auto Farm Bely", function(state) Config.BelyFarm = state end)
+CreateToggle(QuestTab, "Auto Quest + Bely", function(state)
+    Config.AutoQuest = state
+    Config.BelyFarm = state
+end)
+CreateButton(QuestTab, "📋 Nhận Nhiệm Vụ Ngay", function()
+    pcall(function()
+        local commF = ReplicatedStorage:FindFirstChild("Remotes")
+        if commF and commF:FindFirstChild("CommF_") then commF.CommF_:InvokeServer("StartQuest", Config.QuestChain, Config.QuestLevel) end
+    end)
+    print("Đã nhận nhiệm vụ: " .. Config.QuestChain)
+end)
+CreateButton(QuestTab, "✅ Trả Nhiệm Vụ Ngay", function()
+    pcall(function()
+        local commF = ReplicatedStorage:FindFirstChild("Remotes")
+        if commF and commF:FindFirstChild("CommF_") then commF.CommF_:InvokeServer("CompleteQuest") end
+    end)
+    print("Đã trả nhiệm vụ!")
+end)
 
 -- ============ TAB TELEPORT ============
 CreateButton(TeleTab, "🔄 Load Người Chơi", function() print("Load player") end)
-CreateButton(TeleTab, "🎯 Teleport Đến Người Chơi", function() print("Tele player") end)
-CreateButton(TeleTab, "⚡ Dash / Blink", function() print("Dash") end)
-CreateButton(TeleTab, "🌊 Teleport Biển", function() print("Tele biển") end)
+CreateButton(TeleTab, "🎯 Teleport Đến Người Chơi Đã Chọn", function() print("Tele player") end)
+CreateButton(TeleTab, "⚡ Dash / Blink (Dịch Chuyển Tức Thời)", function()
+    if Character:FindFirstChild("HumanoidRootPart") then
+        local hrp = Character.HumanoidRootPart
+        local dir = Humanoid.MoveDirection
+        if dir.Magnitude < 0.1 then dir = hrp.CFrame.LookVector end
+        hrp.CFrame = hrp.CFrame + dir * 50
+        print("Đã dash 50 studs!")
+    end
+end)
+CreateButton(TeleTab, "🌊 Teleport Biển (Random)", function()
+    if Character:FindFirstChild("HumanoidRootPart") then
+        Character.HumanoidRootPart.CFrame = CFrame.new(math.random(-5000, 5000), 5, math.random(-5000, 5000))
+    end
+end)
 
 -- ============ TAB DI CHUYỂN ============
-CreateToggle(MoveTab, "Chạy Nhanh", function(state) print("Speed:", state) end)
-CreateToggle(MoveTab, "Nhảy Cao", function(state) print("Jump:", state) end)
-CreateToggle(MoveTab, "Bay (Fly)", function(state) print("Fly:", state) end)
-CreateSlider(MoveTab, "Độ Cao Bay", 10, 500, 50, function(v) end)
-CreateSlider(MoveTab, "Tốc Độ Bay", 10, 300, 50, function(v) end)
-CreateToggle(MoveTab, "Đi Xuyên Vật Cản (Noclip)", function(state) print("Noclip:", state) end)
-CreateToggle(MoveTab, "Đi Trên Nước", function(state) print("Water:", state) end)
-CreateToggle(MoveTab, "Đi Trên Lava", function(state) print("Lava:", state) end)
-CreateToggle(MoveTab, "Ghost Xuyên Tường", function(state) print("Ghost:", state) end)
-CreateButton(MoveTab, "🏝️ Starter Island", function() print("Tele đảo") end)
-CreateButton(MoveTab, "🏝️ Marine Fortress", function() print("Tele đảo") end)
-CreateButton(MoveTab, "🏝️ Middle Town", function() print("Tele đảo") end)
+CreateToggle(MoveTab, "Chạy Nhanh", function(state)
+    Config.FastSpeed = state
+    if state then
+        task.spawn(function()
+            while Config.FastSpeed do
+                if Character:FindFirstChild("Humanoid") then Character.Humanoid.WalkSpeed = Config.SpeedValue end
+                task.wait(0.5)
+            end
+        end)
+    else
+        if Character:FindFirstChild("Humanoid") then Character.Humanoid.WalkSpeed = 16 end
+    end
+end)
 
--- ============ TAB RAID ============
-CreateDropdown(RaidTab, "Loại Raid", {"Flame","Ice","Sand"}, function(v) end)
-CreateToggle(RaidTab, "Auto Raid", function(state) print("Auto Raid:", state) end)
-CreateButton(RaidTab, "💰 Đổi Trái Cùi Lấy Chip", function() print("Đổi chip") end)
-CreateDropdown(RaidTab, "Sea Beast", {"Sea Beast","Terror Shark"}, function(v) end)
-CreateToggle(RaidTab, "Auto Săn Sea Beast", function(state) print("Auto Sea:", state) end)
+CreateToggle(MoveTab, "Nhảy Cao", function(state)
+    Config.HighJump = state
+    if state then
+        task.spawn(function()
+            while Config.HighJump do
+                if Character:FindFirstChild("Humanoid") then Character.Humanoid.JumpPower = Config.JumpValue end
+                task.wait(0.5)
+            end
+        end)
+    else
+        if Character:FindFirstChild("Humanoid") then Character.Humanoid.JumpPower = 50 end
+    end
+end)
+
+CreateToggle(MoveTab, "Bay (Fly)", function(state)
+    Config.Fly = state
+    if state then
+        task.spawn(function()
+            local bodyVelocity, bodyGyro
+            while Config.Fly do
+                if Character:FindFirstChild("HumanoidRootPart") then
+                    local hrp = Character.HumanoidRootPart
+                    if not bodyVelocity or not bodyVelocity.Parent then
+                        bodyVelocity = Instance.new("BodyVelocity")
+                        bodyVelocity.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+                        bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+                        bodyVelocity.Parent = hrp
+                        bodyGyro = Instance.new("BodyGyro")
+                        bodyGyro.MaxTorque = Vector3.new(1e5, 1e5, 1e5)
+                        bodyGyro.P = 10000
+                        bodyGyro.Parent = hrp
+                    end
+                    local rayParams = RaycastParams.new()
+                    rayParams.FilterDescendantsInstances = {Character}
+                    rayParams.FilterType = Enum.RaycastFilterType.Exclude
+                    local rayResult = Workspace:Raycast(hrp.Position, Vector3.new(0, -200, 0), rayParams)
+                    local targetY = hrp.Position.Y
+                    if rayResult then targetY = rayResult.Position.Y + Config.FlyHeight end
+                    local vel = Humanoid.MoveDirection * Config.FlySpeed
+                    local diffY = targetY - hrp.Position.Y
+                    if math.abs(diffY) > 1 then vel = vel + Vector3.new(0, diffY * 2, 0) end
+                    bodyVelocity.Velocity = vel
+                    bodyGyro.CFrame = CFrame.new(hrp.Position, hrp.Position + Workspace.CurrentCamera.CFrame.LookVector)
+                    Humanoid.PlatformStand = true
+                end
+                task.wait(0.03)
+            end
+            if Character then
+                local hrp = Character:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    local v = hrp:FindFirstChildOfClass("BodyVelocity"); if v then v:Destroy() end
+                    local g = hrp:FindFirstChildOfClass("BodyGyro"); if g then g:Destroy() end
+                end
+                if Character:FindFirstChild("Humanoid") then Character.Humanoid.PlatformStand = false end
+            end
+        end)
+    end
+end)
+
+CreateSlider(MoveTab, "Độ Cao Bay", 10, 500, 50, function(v) Config.FlyHeight = v end)
+CreateSlider(MoveTab, "Tốc Độ Bay", 10, 300, 50, function(v) Config.FlySpeed = v end)
+
+CreateToggle(MoveTab, "Đi Xuyên Vật Cản (Noclip)", function(state)
+    Config.Noclip = state
+    if state then
+        task.spawn(function()
+            while Config.Noclip do
+                if Character then
+                    for _, part in pairs(Character:GetDescendants()) do
+                        if part:IsA("BasePart") and part.CanCollide then part.CanCollide = false end
+                    end
+                end
+                task.wait(0.1)
+            end
+        end)
+    else
+        if Character then
+            for _, part in pairs(Character:GetDescendants()) do
+                if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then part.CanCollide = true end
+            end
+        end
+    end
+end)
+
+CreateToggle(MoveTab, "Đi Trên Nước", function(state)
+    Config.WaterWalk = state
+    if state then
+        task.spawn(function()
+            while Config.WaterWalk do
+                if Character:FindFirstChild("HumanoidRootPart") then
+                    local hrp = Character.HumanoidRootPart
+                    local rayParams = RaycastParams.new()
+                    rayParams.FilterDescendantsInstances = {Character}
+                    rayParams.FilterType = Enum.RaycastFilterType.Exclude
+                    local rayResult = Workspace:Raycast(hrp.Position, Vector3.new(0, -10, 0), rayParams)
+                    if rayResult then
+                        local hit = rayResult.Instance
+                        if hit and (hit.Name:find("Water") or hit.Name:find("Sea") or hit.Material == Enum.Material.Water) then
+                            hrp.CFrame = CFrame.new(rayResult.Position + Vector3.new(0, 3, 0))
+                            hrp.Velocity = Vector3.new(hrp.Velocity.X, 0, hrp.Velocity.Z)
+                        end
+                    end
+                end
+                task.wait(0.05)
+            end
+        end)
+    end
+end)
+
+CreateToggle(MoveTab, "Đi Trên Lava", function(state)
+    Config.LavaWalk = state
+    if state then
+        task.spawn(function()
+            while Config.LavaWalk do
+                if Character:FindFirstChild("HumanoidRootPart") then
+                    local hrp = Character.HumanoidRootPart
+                    local rayParams = RaycastParams.new()
+                    rayParams.FilterDescendantsInstances = {Character}
+                    rayParams.FilterType = Enum.RaycastFilterType.Exclude
+                    local rayResult = Workspace:Raycast(hrp.Position, Vector3.new(0, -10, 0), rayParams)
+                    if rayResult then
+                        local hit = rayResult.Instance
+                        if hit and (hit.Name:find("Lava") or hit.Name:find("Magma") or hit.Material == Enum.Material.Neon) then
+                            hrp.CFrame = CFrame.new(rayResult.Position + Vector3.new(0, 3, 0))
+                            hrp.Velocity = Vector3.new(hrp.Velocity.X, 0, hrp.Velocity.Z)
+                        end
+                    end
+                end
+                task.wait(0.05)
+            end
+        end)
+    end
+end)
+
+CreateToggle(MoveTab, "Ghost Xuyên Tường", function(state)
+    Config.GhostMode = state
+    if state then
+        task.spawn(function()
+            while Config.GhostMode do
+                for _, part in pairs(Character:GetChildren()) do
+                    if part:IsA("BasePart") then part.CanCollide = false end
+                end
+                task.wait(0.1)
+            end
+        end)
+    else
+        for _, part in pairs(Character:GetChildren()) do
+            if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then part.CanCollide = true end
+        end
+    end
+end)
+
+for i, island in ipairs(GameData.Islands) do
+    if i > 15 then break end
+    CreateButton(MoveTab, "🏝️ " .. island, function()
+        pcall(function()
+            local commF = ReplicatedStorage:FindFirstChild("Remotes")
+            if commF and commF:FindFirstChild("CommF_") then commF.CommF_:InvokeServer("TravelMain", island) end
+        end)
+    end)
+end
+
+-- ============ TAB RAID & SEA ============
+CreateDropdown(RaidTab, "Loại Raid", {"Flame","Ice","Sand","Dark","Light","Rubber","Spring","Bomb","Smoke","Spike","Diamond","Blizzard","Magma"}, function(v) Config.RaidType = v end)
+CreateToggle(RaidTab, "Auto Raid (Tự Động Raid)", function(state) Config.AutoRaid = state end)
+CreateButton(RaidTab, "💰 Đổi Trái Cùi Nhất Lấy Chip", function()
+    pcall(function()
+        local commF = ReplicatedStorage:FindFirstChild("Remotes")
+        if commF and commF:FindFirstChild("CommF_") then
+            commF.CommF_:InvokeServer("Cousin", "Buy")
+            task.wait(1)
+            commF.CommF_:InvokeServer("Raids", "Buy", Config.RaidType)
+        end
+    end)
+    print("Đã đổi trái cùi lấy chip raid!")
+end)
+CreateDropdown(RaidTab, "Sea Beast Muốn Săn", {"Sea Beast","Terror Shark","Sea King","Kraken","Giant Sea Beast"}, function(v) Config.SeaMob = v end)
+CreateToggle(RaidTab, "Auto Săn Sea Beast", function(state) Config.AutoSea = state end)
 
 -- ============ TAB AUTO ============
-CreateToggle(AutoTab, "Auto Nhặt Rương", function(state) print("Auto Chest:", state) end)
-CreateToggle(AutoTab, "Auto Aim", function(state) print("Auto Aim:", state) end)
+CreateToggle(AutoTab, "Auto Nhặt Rương (Bay + Nhặt)", function(state) Config.AutoChest = state end)
+CreateToggle(AutoTab, "Auto Aim (Ghim Mục Tiêu)", function(state) Config.AutoAim = state end)
 
 -- ============ TAB MUA ============
-CreateToggle(BuyTab, "Mua Trái Random", function(state) print("Mua trái:", state) end)
-CreateDropdown(BuyTab, "Chọn Trái", {"Random","Flame","Ice"}, function(v) end)
-CreateDropdown(BuyTab, "Đổi Melee", {"Combat","Black Leg","Electro"}, function(v) end)
-CreateButton(BuyTab, "🔄 Áp Dụng Melee", function() print("Áp dụng melee") end)
-CreateDropdown(BuyTab, "Đổi Tộc", {"Human","Fishman","Cyborg"}, function(v) end)
-CreateButton(BuyTab, "🔄 Áp Dụng Tộc", function() print("Áp dụng tộc") end)
+CreateToggle(BuyTab, "Mua Trái Random (Thật)", function(state) Config.AutoBuyFruit = state end)
+CreateDropdown(BuyTab, "Chọn Trái", GameData.Fruits, function(v) Config.SelectedFruit = v end)
+CreateDropdown(BuyTab, "Đổi Melee", GameData.Melees, function(v) Config.SelectedMelee = v end)
+CreateButton(BuyTab, "🔄 Áp Dụng Melee (Thật)", function()
+    pcall(function()
+        local commF = ReplicatedStorage:FindFirstChild("Remotes")
+        if commF and commF:FindFirstChild("CommF_") then
+            commF.CommF_:InvokeServer("SetFightingStyle", Config.SelectedMelee)
+            commF.CommF_:InvokeServer("ChangeFightingStyle", Config.SelectedMelee)
+        end
+    end)
+    print("Đã áp dụng melee: " .. Config.SelectedMelee)
+end)
+CreateDropdown(BuyTab, "Đổi Tộc", GameData.Races, function(v) Config.SelectedRace = v end)
+CreateButton(BuyTab, "🔄 Áp Dụng Tộc (Thật)", function()
+    pcall(function()
+        local commF = ReplicatedStorage:FindFirstChild("Remotes")
+        if commF and commF:FindFirstChild("CommF_") then
+            commF.CommF_:InvokeServer("ChangeRace", Config.SelectedRace)
+            commF.CommF_:InvokeServer("Race", Config.SelectedRace)
+        end
+    end)
+    print("Đã áp dụng tộc: " .. Config.SelectedRace)
+end)
 
 -- ============ TAB KHÁC ============
-CreateToggle(ExtraTab, "Dò Trái Ác Quỷ (ESP)", function(state) print("ESP:", state) end)
-CreateButton(ExtraTab, "🔄 Reset Nhân Vật", function() print("Reset") end)
-CreateButton(ExtraTab, "🔄 Load Lại Dữ Liệu", function() print("Load data") end)
+CreateToggle(ExtraTab, "Dò Trái Ác Quỷ (ESP)", function(state)
+    Config.DevilFruitESP = state
+    if state then
+        task.spawn(function()
+            while Config.DevilFruitESP do
+                for _, v in pairs(Workspace:GetDescendants()) do
+                    if v:IsA("Part") and (v.Name:find("Fruit") or v.Name:find("Devil")) then
+                        if not v:FindFirstChild("ESP") then
+                            local hl = Instance.new("Highlight")
+                            hl.Name = "ESP"
+                            hl.FillColor = Color3.fromRGB(255, 0, 0)
+                            hl.OutlineColor = Color3.fromRGB(255, 255, 0)
+                            hl.Parent = v
+                        end
+                    end
+                end
+                task.wait(1)
+            end
+        end)
+    else
+        for _, v in pairs(Workspace:GetDescendants()) do
+            local esp = v:FindFirstChild("ESP")
+            if esp then esp:Destroy() end
+        end
+    end
+end)
+CreateButton(ExtraTab, "🔄 Reset Nhân Vật", function()
+    if Character and Character:FindFirstChild("Humanoid") then Character.Humanoid.Health = 0 end
+end)
+CreateButton(ExtraTab, "🔄 Load Lại Dữ Liệu Game", function()
+    LoadMelees(); LoadRaces(); LoadIslands(); LoadFruits(); LoadSwords(); LoadGuns()
+    print("Đã load lại dữ liệu game!")
+end)
 
--- ============ TAB CÀI ĐẶT ============
+-- ============ TAB CÀI ĐẶT (NÂNG CẤP) ============
 CreateSlider(SettingsTab, "Độ trong suốt menu", 0, 1, 0.05, function(v)
     Config.UI.Transparency = v
     MainFrame.BackgroundTransparency = v
@@ -560,29 +977,21 @@ CreateSlider(SettingsTab, "Chiều dọc menu (Height)", 200, 900, 500, function
     MainFrame.Position = UDim2.new(0.5, -Config.UI.Width/2, 0.5, -v/2)
 end)
 
-CreateDropdown(SettingsTab, "Màu Viền Neon", {
-    "Red","Blue","Green","Purple","Pink","Orange","Yellow","Cyan","White","Gold"
+CreateDropdown(SettingsTab, "Màu Giao Diện (Theme)", {
+    "Đỏ","Xanh Dương","Xanh Lá","Tím","Hồng","Cam","Vàng","Cyan","Trắng","Gold"
 }, function(v)
-    local colors = {
-        Red = Color3.fromRGB(220, 0, 0),
-        Blue = Color3.fromRGB(0, 100, 255),
-        Green = Color3.fromRGB(0, 220, 80),
-        Purple = Color3.fromRGB(180, 0, 255),
-        Pink = Color3.fromRGB(255, 0, 150),
-        Orange = Color3.fromRGB(255, 150, 0),
-        Yellow = Color3.fromRGB(255, 220, 0),
-        Cyan = Color3.fromRGB(0, 220, 220),
-        White = Color3.fromRGB(255, 255, 255),
-        Gold = Color3.fromRGB(255, 200, 0),
-    }
-    Config.UI.NeonColor = colors[v] or Color3.fromRGB(220, 0, 0)
-    MainStroke.Color = Config.UI.NeonColor
+    UpdateThemeColor(v)
+    print("Đã đổi màu giao diện: " .. v)
 end)
 
 CreateToggle(SettingsTab, "Bật Hiệu Ứng Neon", function(state)
     Config.UI.NeonEnabled = state
-    MainStroke.Color = Config.UI.NeonColor
-    MainStroke.Thickness = state and 3 or 1
+    if not state then
+        MainStroke.Transparency = 0
+        MainStroke.Thickness = 2
+        IconStroke.Transparency = 0
+        IconStroke.Thickness = 2
+    end
 end)
 
 CreateButton(SettingsTab, "🔓 Mở Menu", function()
@@ -602,9 +1011,7 @@ end)
 -- ============ LOGIC ICON ============
 FloatingIcon.MouseButton1Click:Connect(function()
     MainFrame.Visible = not MainFrame.Visible
-    if MainFrame.Visible then
-        FloatingIcon.Visible = false
-    end
+    if MainFrame.Visible then FloatingIcon.Visible = false end
 end)
 
 CloseBtn.MouseButton1Click:Connect(function()
@@ -654,17 +1061,10 @@ end)
 
 -- ============ KHỞI TẠO ============
 task.wait(0.5)
-
--- Đảm bảo icon hiện
 FloatingIcon.Visible = true
 MainFrame.Visible = false
+Tabs["Farm"].Button.MouseButton1Click:Fire()
 
--- Tự động mở tab Farm
-pcall(function()
-    Tabs["Farm"].Button.MouseButton1Click:Fire()
-end)
-
-print("✅ MV HUB v6.4 Loaded")
-print("📌 Icon Parent:", tostring(FloatingIcon.Parent))
-print("📌 Icon Visible:", tostring(FloatingIcon.Visible))
-print("📌 ScreenGui Parent:", tostring(ScreenGui.Parent))
+print("✅ MV HUB v6.5 Loaded")
+print("🎨 Theme:", Config.UI.ThemeName)
+print("📌 Tổng tab:", #ThemeElements.TabButtons)
